@@ -1,0 +1,1710 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ИнфоКвест 2–3 класс — HTML игра</title>
+  <style>
+    :root{
+      --bg1:#0b2a6f;
+      --bg2:#0a6bdc;
+      --card:#ffffff;
+      --ink:#0b1b3a;
+      --muted:#5a6b88;
+      --good:#18a957;
+      --bad:#e53935;
+      --warn:#ffb300;
+      --accent:#7c4dff;
+      --accent2:#00c2ff;
+      --shadow: 0 14px 30px rgba(0,0,0,.18);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--ink);
+      min-height:100vh;
+      background: radial-gradient(1200px 600px at 20% 10%, rgba(255,255,255,.22), transparent 55%),
+                  radial-gradient(900px 500px at 90% 30%, rgba(0,255,255,.14), transparent 55%),
+                  linear-gradient(135deg, var(--bg1), var(--bg2));
+      display:flex;
+      justify-content:center;
+      padding:18px;
+    }
+    .app{
+      width:min(980px, 100%);
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      gap:16px;
+      align-items:start;
+    }
+    @media (max-width: 900px){ .app{grid-template-columns: 1fr} }
+
+    .panel, .main{
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .panel header{
+      padding:14px 14px 10px;
+      background: linear-gradient(135deg, rgba(124,77,255,.16), rgba(0,194,255,.12));
+      border-bottom: 1px solid rgba(0,0,0,.06);
+    }
+    .brand{display:flex; gap:10px; align-items:center;}
+    .logo{
+      width:38px; height:38px; border-radius:12px;
+      background: radial-gradient(circle at 30% 30%, #fff, rgba(255,255,255,.4) 35%, transparent 36%),
+                  linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 10px 18px rgba(0,0,0,.14);
+      position:relative;
+    }
+    .logo:after{
+      content:"";
+      position:absolute; inset:9px 8px;
+      border-radius:10px;
+      border:2px solid rgba(255,255,255,.7);
+    }
+    h1{font-size:16px; margin:0}
+    .small{font-size:12px; color:var(--muted); margin-top:2px}
+    .stats{padding:12px 14px 14px; display:grid; gap:10px;}
+    .statRow{
+      display:flex; justify-content:space-between; align-items:center;
+      font-size:13px;
+      padding:10px 10px;
+      background:#fff;
+      border-radius:14px;
+      border:1px solid rgba(0,0,0,.06);
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      background: rgba(124,77,255,.12);
+      color:#3a2aa8;
+      font-weight:600;
+      font-size:12px;
+    }
+    .pill.good{background: rgba(24,169,87,.12); color:#0b6b35}
+    .pill.bad{background: rgba(229,57,53,.12); color:#9b1c19}
+    .bar{
+      height:10px; width:100%;
+      background: rgba(11,27,58,.08);
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid rgba(0,0,0,.06);
+    }
+    .bar > div{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius:999px;
+      transition: width .35s ease;
+    }
+    .btns{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      padding: 0 14px 14px;
+    }
+    button{
+      border:none;
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-weight:700;
+      cursor:pointer;
+      color:#fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 10px 18px rgba(0,0,0,.16);
+      transition: transform .08s ease, filter .2s ease;
+    }
+    button:active{transform: translateY(1px)}
+    button.secondary{
+      color: var(--ink);
+      background: #fff;
+      border:1px solid rgba(0,0,0,.1);
+      box-shadow:none;
+    }
+    button.ghost{
+      color: var(--ink);
+      background: rgba(255,255,255,.7);
+      border:1px dashed rgba(0,0,0,.15);
+      box-shadow:none;
+    }
+    .main header{
+      padding:16px 16px 12px;
+      display:flex; align-items:flex-start; justify-content:space-between;
+      gap:12px;
+      border-bottom:1px solid rgba(0,0,0,.06);
+      background: linear-gradient(135deg, rgba(255,255,255,.95), rgba(124,77,255,.08));
+    }
+    .title{display:flex; flex-direction:column; gap:4px;}
+    .title h2{margin:0; font-size:18px}
+    .subtitle{color:var(--muted); font-size:13px; line-height:1.35}
+    .content{padding:16px; display:grid; gap:14px;}
+    .card{
+      background:#fff;
+      border-radius: var(--radius);
+      border:1px solid rgba(0,0,0,.08);
+      padding:14px;
+      box-shadow: 0 10px 18px rgba(0,0,0,.08);
+    }
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .tag{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(0,0,0,.08);
+      background: rgba(0,194,255,.08);
+      color:#035b6f;
+      font-weight:600;
+    }
+    .question{font-size:16px; margin: 8px 0 10px; line-height:1.35;}
+    .choices{display:grid; gap:10px;}
+    .choice{
+      text-align:left;
+      color:var(--ink);
+      background:#fff;
+      border:1px solid rgba(0,0,0,.12);
+      padding:12px 12px;
+      border-radius:14px;
+      cursor:pointer;
+      font-weight:700;
+      box-shadow:none;
+    }
+    .choice:hover{filter:brightness(0.98)}
+    .choice.correct{border-color: rgba(24,169,87,.5); background: rgba(24,169,87,.08)}
+    .choice.wrong{border-color: rgba(229,57,53,.5); background: rgba(229,57,53,.08)}
+    .hint{font-size:13px; color:var(--muted); margin-top:8px;}
+    .msg{
+      padding:10px 12px;
+      border-radius:14px;
+      font-size:13px;
+      line-height:1.35;
+      border:1px solid rgba(0,0,0,.08);
+      background: rgba(255,255,255,.7);
+    }
+    .msg.good{border-color: rgba(24,169,87,.35); background: rgba(24,169,87,.08)}
+    .msg.bad{border-color: rgba(229,57,53,.35); background: rgba(229,57,53,.08)}
+    .grid2{display:grid; grid-template-columns: 1fr 1fr; gap:12px;}
+    @media (max-width: 700px){.grid2{grid-template-columns:1fr}}
+    .dropZone{
+      min-height: 56px;
+      padding:10px;
+      border-radius: 16px;
+      border: 2px dashed rgba(124,77,255,.35);
+      background: rgba(124,77,255,.06);
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+    }
+    .chip{
+      padding:10px 12px;
+      border-radius: 999px;
+      background:#fff;
+      border:1px solid rgba(0,0,0,.12);
+      font-weight:800;
+      cursor:grab;
+      user-select:none;
+    }
+    .chip:active{cursor:grabbing}
+    .chip.small{font-size:12px}
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: rgba(0,0,0,.06);
+      border:1px solid rgba(0,0,0,.1);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight:700;
+    }
+    .big{font-size:22px; font-weight:900; letter-spacing:.2px;}
+    .trophy{
+      font-size:34px;
+      width:56px; height:56px;
+      border-radius:16px;
+      display:flex; align-items:center; justify-content:center;
+      background: linear-gradient(135deg, rgba(255,179,0,.18), rgba(124,77,255,.16));
+      border:1px solid rgba(0,0,0,.06);
+    }
+    .achList{display:grid; gap:10px;}
+    .ach{
+      display:flex; gap:10px; align-items:flex-start;
+      padding:10px;
+      border-radius:14px;
+      border:1px solid rgba(0,0,0,.08);
+      background:#fff;
+    }
+    .ach.locked{opacity:.55}
+    .ach .name{font-weight:900}
+    .ach .desc{font-size:12px; color:var(--muted); margin-top:2px}
+    .footerNote{font-size:12px; color:rgba(255,255,255,.8); text-align:center; margin-top:10px;}
+    .toast{
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 16px;
+      background: rgba(255,255,255,.95);
+      border: 1px solid rgba(0,0,0,.12);
+      border-radius: 999px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      display:none;
+      gap:10px;
+      align-items:center;
+      z-index: 50;
+      max-width: min(720px, 92vw);
+      font-size: 13px;
+    }
+    .toast.show{display:flex; animation: pop .18s ease-out}
+    @keyframes pop{from{transform:translateX(-50%) translateY(6px); opacity:.4}to{transform:translateX(-50%) translateY(0); opacity:1}}
+
+    /* ---- Сертификат (оверлей) ---- */
+    .certOverlay{
+      position:fixed;
+      inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      z-index: 60;
+      padding:16px;
+      overflow:auto;
+    }
+    .certOverlay.show{display:block}
+    .certShell{
+      width:min(1100px, 100%);
+      margin: 0 auto;
+      border-radius: 16px;
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(255,255,255,.35);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .certTopbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      padding:12px 14px;
+      background: linear-gradient(135deg, rgba(124,77,255,.16), rgba(0,194,255,.12));
+      border-bottom: 1px solid rgba(0,0,0,.08);
+      font-weight:900;
+    }
+    .certTopbar .miniHint{
+      font-weight:700;
+      color: rgba(11,27,58,.70);
+      margin-left:8px;
+      font-size:12px;
+    }
+    .certTopbar .actions{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .certBtn{
+      border:none;
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-weight:900;
+      cursor:pointer;
+      color: var(--ink);
+      background:#fff;
+      border:1px solid rgba(0,0,0,.12);
+      box-shadow:none;
+    }
+    .certBtn.primary{
+      color:#fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border:none;
+    }
+    .certWrap{
+      padding: 14px;
+      background: rgba(255,255,255,.65);
+    }
+    .certPaper{
+      background:#fff;
+      border-radius: 14px;
+      border:1px solid rgba(0,0,0,.10);
+      box-shadow: 0 10px 18px rgba(0,0,0,.08);
+      overflow:hidden;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <aside class="panel">
+      <header>
+        <div class="brand">
+          <div class="logo"></div>
+          <div>
+            <h1>ИнфоКвест: “Спаси Байтоград”</h1>
+            <div class="small">Информатика • 3 класс</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="stats">
+        <div class="statRow">
+          <div>Игрок</div>
+          <div class="pill" id="playerNamePill">Гость</div>
+        </div>
+        <div class="statRow">
+          <div>Очки</div>
+          <div class="pill good"><span>⭐</span><span id="score">0</span></div>
+        </div>
+        <div class="statRow">
+          <div>Жизни</div>
+          <div class="pill bad"><span>❤️</span><span id="lives">3</span></div>
+        </div>
+        <div class="statRow">
+          <div>Время</div>
+          <div class="pill"><span>⏳</span><span id="timeLeft">60:00</span></div>
+        </div>
+        <div class="statRow" style="gap:10px; flex-direction:column; align-items:stretch">
+          <div style="display:flex; justify-content:space-between; align-items:center; width:100%">
+            <div>Прогресс</div>
+            <div class="pill"><span id="progressText">0/0</span></div>
+          </div>
+          <div class="bar"><div id="progressBar"></div></div>
+        </div>
+        <div class="statRow">
+          <div>Серия</div>
+          <div class="pill"><span>🔥</span><span id="streak">0</span></div>
+        </div>
+      </div>
+
+      <div class="btns">
+        <button id="btnStart">Старт</button>
+        <button class="secondary" id="btnReset">Сначала</button>
+        <button class="ghost" id="btnSound">🔊 Звук: ВКЛ</button>
+        <button class="ghost" id="btnHelp">Правила</button>
+      </div>
+
+      <div style="padding:0 14px 14px;">
+        <div class="card" style="padding:12px">
+          <div style="font-weight:900; margin-bottom:6px">Достижения</div>
+          <div class="achList" id="achievements"></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header>
+        <div class="title">
+          <h2 id="screenTitle">Добро пожаловать!</h2>
+          <div class="subtitle" id="screenSub">
+            Это игра-квест по информатике. Ты поможешь городу Байтоград вернуть порядок: разберёшься, что такое информация, устройство компьютера, алгоритмы, файлы и безопасность.
+          </div>
+        </div>
+        <div class="row">
+          <span class="tag" id="worldTag">🌍 Мир: —</span>
+          <span class="tag" id="missionTag">🎯 Миссия: —</span>
+        </div>
+      </header>
+
+      <section class="content" id="content"></section>
+      <div class="footerNote">Подсказка: можно играть мышкой. Перетаскивание работает и на телефоне.</div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"><span id="toastIcon">✨</span><span id="toastText">Текст</span></div>
+
+  <!-- ✅ Сертификат: только PDF/Печать -->
+  <div class="certOverlay" id="certOverlay" aria-hidden="true">
+    <div class="certShell" role="dialog" aria-modal="true">
+      <div class="certTopbar">
+        <div class="left">
+          🏅 Сертификат
+          <span class="miniHint">Нажми “Печать / PDF” → выбери “Сохранить как PDF”</span>
+        </div>
+        <div class="actions">
+          <button class="certBtn primary" id="certPrintPdf">Печать / PDF</button>
+          <button class="certBtn" id="certHideBtn">Закрыть</button>
+        </div>
+      </div>
+
+      <div class="certWrap">
+        <div class="certPaper" id="certPaper" style="padding:0; overflow:hidden;">
+          <svg id="certSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3508 2480" width="100%" height="100%">
+            <defs>
+              <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#0b2a6f"/>
+                <stop offset="1" stop-color="#0a6bdc"/>
+              </linearGradient>
+
+              <radialGradient id="glow1" cx="25%" cy="20%" r="70%">
+                <stop offset="0" stop-color="rgba(255,255,255,.22)"/>
+                <stop offset="0.55" stop-color="rgba(255,255,255,.10)"/>
+                <stop offset="1" stop-color="rgba(255,255,255,0)"/>
+              </radialGradient>
+
+              <radialGradient id="glow2" cx="85%" cy="30%" r="65%">
+                <stop offset="0" stop-color="rgba(0,255,255,.14)"/>
+                <stop offset="0.55" stop-color="rgba(0,255,255,.07)"/>
+                <stop offset="1" stop-color="rgba(0,255,255,0)"/>
+              </radialGradient>
+
+              <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#7c4dff"/>
+                <stop offset="1" stop-color="#00c2ff"/>
+              </linearGradient>
+
+              <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="rgba(0,0,0,.22)"/>
+              </filter>
+
+              <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="rgba(0,0,0,.12)"/>
+              </filter>
+            </defs>
+
+            <!-- фон -->
+            <rect x="0" y="0" width="3508" height="2480" fill="url(#bg)"/>
+            <rect x="0" y="0" width="3508" height="2480" fill="url(#glow1)"/>
+            <rect x="0" y="0" width="3508" height="2480" fill="url(#glow2)"/>
+
+            <!-- лист -->
+            <rect x="170" y="160" width="3168" height="2160" rx="120" fill="rgba(255,255,255,.93)" stroke="rgba(255,255,255,.65)" stroke-width="18" filter="url(#shadow)"/>
+
+            <!-- шапка -->
+            <text x="260" y="330" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial" font-size="54" font-weight="900" fill="#0b1b3a">Al Taj</text>
+
+
+
+            <text x="3220" y="330" text-anchor="end" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial" font-size="58" font-weight="900" fill="#0b1b3a">ИнфоКвест “Спаси Байтоград”</text>
+            <text x="3220" y="390" text-anchor="end" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial" font-size="34" font-weight="700" fill="rgba(11,27,58,.72)"> Информатика • 3 класс</text>
+
+            <!-- Заголовок -->
+            <text id="svgTitle" x="1754" y="720" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="110" font-weight="900" fill="#0b1b3a">СЕРТИФИКАТ</text>
+            <text id="svgSubtitle" x="1754" y="800" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial" font-size="44" font-weight="700" fill="rgba(11,27,58,.75)">за участие в квесте по информатике</text>
+
+            <!-- Награждается -->
+            <text x="1754" y="980" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial" font-size="46" font-weight="800" fill="rgba(11,27,58,.82)">Награждается</text>
+            <text id="svgPerson" x="1754" y="1120" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="140" font-weight="900" fill="#0b1b3a">—</text>
+
+            <rect x="550" y="1185" width="2408" height="10" rx="5" fill="rgba(11,27,58,.20)"/>
+
+            <!-- карточки статов -->
+            <g font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial">
+              <rect x="420" y="1340" width="1260" height="290" rx="60" fill="rgba(255,255,255,.88)" stroke="rgba(11,27,58,.12)" stroke-width="6" filter="url(#soft)"/>
+              <text x="500" y="1430" font-size="38" font-weight="800" fill="rgba(11,27,58,.65)">Результат</text>
+              <text id="svgScore" x="500" y="1545" font-size="64" font-weight="900" fill="#0b1b3a">—</text>
+
+              <rect x="1828" y="1340" width="1260" height="290" rx="60" fill="rgba(255,255,255,.88)" stroke="rgba(11,27,58,.12)" stroke-width="6" filter="url(#soft)"/>
+              <text x="1908" y="1430" font-size="38" font-weight="800" fill="rgba(11,27,58,.65)">Пройдено заданий</text>
+              <text id="svgProgress" x="1908" y="1545" font-size="64" font-weight="900" fill="#0b1b3a">—</text>
+
+              <rect x="420" y="1670" width="1260" height="290" rx="60" fill="rgba(255,255,255,.88)" stroke="rgba(11,27,58,.12)" stroke-width="6" filter="url(#soft)"/>
+              <text x="500" y="1760" font-size="38" font-weight="800" fill="rgba(11,27,58,.65)">Время в игре</text>
+              <text id="svgTime" x="500" y="1875" font-size="64" font-weight="900" fill="#0b1b3a">—</text>
+
+              <rect x="1828" y="1670" width="1260" height="290" rx="60" fill="rgba(255,255,255,.88)" stroke="rgba(11,27,58,.12)" stroke-width="6" filter="url(#soft)"/>
+              <text x="1908" y="1760" font-size="38" font-weight="800" fill="rgba(11,27,58,.65)">Дата</text>
+              <text id="svgDate" x="1908" y="1875" font-size="64" font-weight="900" fill="#0b1b3a">—</text>
+            </g>
+
+            <!-- печать и “подпись” -->
+            <g>
+              <circle cx="620" cy="2120" r="160" fill="rgba(255,255,255,.90)" stroke="rgba(11,27,58,.16)" stroke-width="8" filter="url(#soft)"/>
+              <circle cx="620" cy="2120" r="135" fill="rgba(255,179,0,.18)"/>
+              <text x="620" y="2085" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial" font-size="42" font-weight="900" fill="#0b1b3a">✔️</text>
+              <text x="620" y="2145" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial" font-size="34" font-weight="900" fill="#0b1b3a">ЗНАНИЯ</text>
+              <text x="620" y="2195" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial" font-size="34" font-weight="900" fill="#0b1b3a">ПОДТВЕРЖДЕНЫ</text>
+
+              <text x="3180" y="2160" text-anchor="end" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial" font-size="54" font-weight="900" fill="#0b1b3a">Устаза Хадия</text>
+            </g>
+
+            <rect x="300" y="2280" width="2908" height="40" rx="20" fill="rgba(124,77,255,.20)" stroke="rgba(11,27,58,.10)" stroke-width="5"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  // ---------- Utils ----------
+  function $(id){ return document.getElementById(id); }
+  function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+  function shuffle(arr){
+    var a = arr.slice();
+    for (var i=a.length-1; i>0; i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var t=a[i]; a[i]=a[j]; a[j]=t;
+    }
+    return a;
+  }
+
+  var soundOn = true;
+  function beep(type){
+    if(!soundOn) return;
+    try{
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      var now = ctx.currentTime;
+      var freq = (type==="good") ? 620 : (type==="bad") ? 180 : 420;
+      o.type = "sine";
+      o.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.12, now+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now+0.18);
+      o.start(now);
+      o.stop(now+0.2);
+      setTimeout(function(){ try{ctx.close();}catch(e){} }, 300);
+    }catch(e){}
+  }
+
+  function toast(text, icon){
+    if(!icon) icon="✨";
+    $("toastIcon").textContent = icon;
+    $("toastText").textContent = text;
+    $("toast").classList.add("show");
+    setTimeout(function(){ $("toast").classList.remove("show"); }, 1600);
+  }
+
+  function escapeHtml(s){
+    s = String(s);
+    return s.replace(/[&<>"']/g, function(m){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]);
+    });
+  }
+
+  function formatTime(sec){
+    sec = Math.max(0, sec|0);
+    var m = String(Math.floor(sec/60)).padStart(2,"0");
+    var s = String(sec%60).padStart(2,"0");
+    return m + ":" + s;
+  }
+
+  // ---------- Missions ----------
+  function mc(q, options, correctIndex, explanation){
+    return { type:"mc", q:q, options:options, correctIndex:correctIndex, explanation:explanation };
+  }
+  function dragMatch(title, items, groups, explanation){
+    return { type:"dragMatch", title:title, items:items, groups:groups, explanation:explanation };
+  }
+  function orderSteps(title, steps, correctOrder, explanation){
+    return { type:"orderSteps", title:title, steps:steps, correctOrder:correctOrder, explanation:explanation };
+  }
+  function miniKeyboard(title, words, explanation){
+    return { type:"keyboard", title:title, words:words, explanation:explanation };
+  }
+  function dragSort(title, items, groups, explanation){
+    return { type:"dragSort", title:title, items:items, groups:groups, explanation:explanation };
+  }
+  function finalBoss(){
+    return {
+      type:"boss",
+      title:"БОСС: Вирус-Хаос и Финальный Щит!",
+      story:"Вирус-Хаос запутал город! Быстро отвечай на 6 вопросов подряд. Ошибка = минус жизнь. Выдержишь — получишь супер-трофей.",
+      rounds:[
+        mc("Бит — это…", ["Самая маленькая единица информации (0 или 1)", "Килограмм", "Кнопка", "Папка"], 0, "Бит хранит 0 или 1."),
+        mc("Что такое браузер?", ["Программа для интернета", "Провод", "Колонка", "Принтер"], 0, "Браузер открывает сайты."),
+        mc("Какая команда безопаснее?", ["Скачать всё подряд", "Спросить взрослого, если сомневаешься", "Раздать пароль друзьям", "Отключить обновления"], 1, "Если сомневаешься — лучше спросить."),
+        mc("Алгоритм в жизни — это…", ["Рецепт", "Камень", "Снег", "Гитара"], 0, "Рецепт — отличный пример алгоритма."),
+        mc("Что быстрее: SSD или дискетка?", ["Дискетка", "SSD", "Они одинаковые", "Монитор"], 1, "SSD очень быстрый."),
+        mc("Где хранятся файлы надолго?", ["ОЗУ", "Диск/SSD/флешка", "Клавиатура", "Мышка"], 1, "ОЗУ временная, диск — надолго.")
+      ]
+    };
+  }
+
+  var WORLDS = [
+    { id:"info", name:"Мир Информации", missions:[
+     mc("Информация — это…", ["Сведения, которые можно понять", "Только игры", "Только рисунки", "Только секреты"], 0,
+   "Информация — это сведения (сообщения), которые несут смысл."),
+mc("Какой пример текстовой информации?", ["СМС", "Музыка", "Фотография", "Запах"], 0,
+   "СМС — это текст."),
+mc("Какой пример графической информации?", ["Рисунок", "Шёпот", "Счёт 2+2", "Сирена"], 0,
+   "Рисунок/фото — графическая информация."),
+mc("Какой пример звуковой информации?", ["Песня", "Картина", "Тетрадь", "Таблица"], 0,
+   "Песня — звук."),
+mc("Что такое “сообщение”?", ["То, что передают от источника к получателю", "Только предмет", "Только файл .jpg", "Только пароль"], 0,
+   "Сообщение — это то, что передают."),
+mc("Кто такой “получатель” информации?", ["Кто принимает сообщение", "Кто отправляет", "Кто выключает ПК", "Кто печатает"], 0,
+   "Получатель принимает информацию."),
+mc("Кто такой “источник” информации?", ["Кто отправляет сообщение", "Кто получает", "Кто молчит", "Кто прячет"], 0,
+   "Источник — тот, кто сообщает."),
+mc("Что помогает не забыть информацию?", ["Записать или сохранить", "Смотреть в стену", "Перестать читать", "Удалить всё"], 0,
+   "Информацию можно записывать/сохранять."),
+mc("Как лучше проверить информацию в интернете?", ["Сравнить в нескольких источниках", "Верить первому сайту", "Спросить у рекламы", "Нажать всё подряд"], 0,
+   "Лучше сверять по нескольким источникам."),
+mc("Что такое “код” в информатике?", ["Способ записать информацию знаками", "Танец", "Игрушка", "Карандаш"], 0,
+   "Код — это запись информации знаками.")
+    ]},
+    { id:"pc", name:"Мир Компьютера", missions:[
+     mc("Что такое “устройство”?", ["Часть компьютера или отдельный прибор", "Только игра", "Только сайт", "Только пароль"], 0,
+   "Устройство — это часть техники: мышь, монитор, флешка."),
+mc("Что делает монитор?", ["Показывает изображение", "Считает примеры", "Хранит файлы", "Лечит вирусы"], 0,
+   "Монитор — устройство вывода."),
+mc("Что делает клавиатура?", ["Вводит текст и команды", "Печатает сама без компьютера", "Хранит видео", "Ускоряет интернет"], 0,
+   "Клавиатура — устройство ввода."),
+mc("Что делает мышь?", ["Помогает управлять курсором", "Печатает на бумаге", "Хранит музыку", "Заменяет процессор"], 0,
+   "Мышь — устройство ввода."),
+mc("Что такое “программа”?", ["Набор команд для компьютера", "Монитор", "Провод", "Папка"], 0,
+   "Программа — это инструкции."),
+mc("Что такое “операционная система”?", ["Главная программа, которая управляет компьютером", "Тетрадь", "Мышка", "Камера"], 0,
+   "ОС помогает запускать программы и работать с устройствами."),
+mc("Что лучше сделать перед выключением компьютера?", ["Сохранить работу", "Разбить клавиатуру", "Удалить папки", "Вынуть кабель"], 0,
+   "Сначала сохраняем, потом выключаем правильно."),
+mc("Что такое “интернет”?", ["Сеть, которая соединяет устройства", "Одна игра", "Одна папка", "Один файл"], 0,
+   "Интернет — это сеть."),
+mc("Для чего нужна веб-камера?", ["Передавать изображение (видео)", "Хранить файлы", "Печатать", "Заряжать телефон"], 0,
+   "Камера — устройство ввода изображения."),
+mc("Что такое “наушники” для компьютера?", ["Устройство вывода звука", "Устройство ввода текста", "Папка", "Вирус"], 0,
+   "Наушники выводят звук.")
+    ]},
+    { id:"algo", name:"Мир Алгоритмов", missions:[
+      orderSteps("Собери алгоритм “Почистить зубы” по шагам (перетащи в правильном порядке).",
+        ["Почистить щёткой", "Намочить щётку", "Нанести пасту", "Прополоскать рот"],
+        ["Намочить щётку","Нанести пасту","Почистить щёткой","Прополоскать рот"],
+        "Алгоритм — это порядок действий. Важен именно порядок!"
+      ),
+      mc("Алгоритм нужен чтобы…", ["Получить результат по шагам", "Сделать всё случайно", "Забыть урок", "Удалить игры"], 0,
+   "Алгоритм — это пошаговый план."),
+mc("Что важнее в алгоритме?", ["Порядок шагов", "Цвет тетради", "Громкость", "Скорость интернета"], 0,
+   "Если перепутать шаги — результат может не получиться."),
+mc("Что такое “условие”?", ["Выбор: если… то… иначе…", "Только один шаг", "Картинка", "Папка"], 0,
+   "Условие помогает выбрать действие."),
+mc("Пример условия в жизни:", ["Если дождь — взять зонт", "Поставить стол", "Нарисовать круг", "Съесть яблоко"], 0,
+   "Это выбор действия."),
+mc("Что такое “цикл”?", ["Повторение действий", "Секретный пароль", "Файл", "Монитор"], 0,
+   "Цикл — когда повторяем шаги."),
+mc("Пример цикла:", ["Сделать 10 прыжков", "Один раз сказать привет", "Один раз открыть дверь", "Один раз моргнуть"], 0,
+   "10 раз — это повторение."),
+mc("Что значит “ошибка в алгоритме”?", ["Шаги неверные или неполные", "Красивый рисунок", "Громкий звук", "Новый телефон"], 0,
+   "Если шаги плохие — результат неправильный."),
+mc("Алгоритм должен быть…", ["Понятным и точным", "Очень страшным", "Секретным", "Только для взрослых"], 0,
+   "Чем понятнее — тем лучше."),
+mc("Что такое “команда”?", ["Один шаг алгоритма", "Песня", "Клавиатура", "Флешка"], 0,
+   "Команда — это один приказ/шаг."),
+mc("Что такое “исполнитель”?", ["Тот, кто выполняет команды", "Тот, кто рисует", "Тот, кто выключает свет", "Тот, кто хранит файлы"], 0,
+   "Исполнитель выполняет шаги алгоритма."),
+      miniKeyboard("Клавиатурный тренажёр: набери слово точно",
+        ["алгоритм","компьютер","информация","файл","папка"],
+        "Печатать аккуратно — полезный навык 🙂"
+      )
+    ]},
+    { id:"files", name:"Мир Файлов и Папок", missions:[
+      mc("Что такое “файл”?", ["Сохранённые данные (текст, фото, музыка)", "Кнопка", "Провод", "Окно"], 0,
+   "Файл — это то, что хранится на устройстве."),
+mc("Что такое “папка”?", ["Контейнер для файлов", "Только картинка", "Кнопка Enter", "Вирус"], 0,
+   "Папка помогает навести порядок."),
+mc("Что означает расширение файла?", ["Тип файла (что внутри)", "Цвет файла", "Размер монитора", "Скорость интернета"], 0,
+   "По расширению понятно: фото/музыка/видео/документ."),
+mc("Какое расширение чаще у музыки?", [".mp3", ".jpg", ".txt", ".png"], 0,
+   ".mp3 — часто музыка."),
+mc("Какое расширение чаще у текста?", [".txt", ".mp4", ".mp3", ".png"], 0,
+   ".txt — текст."),
+mc("Что такое “копировать”?", ["Сделать вторую копию", "Удалить", "Сломать", "Выключить"], 0,
+   "Копирование создаёт дубликат."),
+mc("Что такое “вырезать/переместить”?", ["Перенести в другое место", "Сделать копию", "Сжать файл", "Поставить пароль"], 0,
+   "Перемещение меняет место файла."),
+mc("Что лучше сделать с важными файлами?", ["Сделать резервную копию", "Удалить сразу", "Переименовать в “ааа”", "Спрятать монитор"], 0,
+   "Резервная копия спасает."),
+mc("Где можно хранить резервную копию?", ["На флешке или в облаке", "Только на столе", "Только в мышке", "Только в колонках"], 0,
+   "Флешка/облако подходят."),
+mc("Что помогает быстрее найти файл?", ["Понятное название и папки по темам", "Случайные имена", "Хранить всё в одной куче", "Удалять папки"], 0,
+   "Порядок экономит время."),
+      dragSort("Разложи по “полкам”: ТЕКСТ / ЗВУК / ВИДЕО",
+        [".txt",".docx",".mp3",".wav",".mp4",".avi"],
+        { "ТЕКСТ":[".txt",".docx"], "ЗВУК":[".mp3",".wav"], "ВИДЕО":[".mp4",".avi"] },
+        "Расширение помогает понять тип файла."
+      )
+    ]},
+    { id:"safety", name:"Мир Безопасности", missions:[
+      mc("Какой пароль лучше?", ["12345", "qwerty", "Котик", "R7!mA_29*Z"], 3,
+         "Сильный пароль — длинный, с разными символами."),
+      mc("Что делать, если пришло странное сообщение со ссылкой “СРОЧНО нажми!”?", ["Нажать сразу", "Показать взрослому/не нажимать", "Разослать всем", "Удалить антивирус"], 1,
+         "Подозрительные ссылки — опасно. Лучше спросить взрослого."),
+      mc("Личные данные — это…", ["Имя, адрес, пароль, телефон", "Любая игра", "Любая песня", "Цвет носков"], 0,
+         "Личные данные нельзя раздавать всем подряд."),
+      mc("Правило общения в интернете:", ["Можно обижать", "Пиши вежливо и уважительно", "Пиши всё капсом", "Всегда спорь"], 1,
+         "Сетевой этикет — уважение и безопасность."),
+      finalBoss()
+    ]}
+  ];
+
+  // ---------- State ----------
+  var state = {
+    started:false,
+    player:"Гость",
+    score:0,
+    lives:3,
+    streak:0,
+    totalMissions: WORLDS.reduce(function(s,w){ return s+w.missions.length; },0),
+    done:0,
+    worldIndex:0,
+    missionIndex:0,
+    timeTotalSec: 60*60,
+    timeLeftSec: 60*60,
+    timer:null,
+    locked:false,
+    achievements:{ firstWin:false, streak5:false, noLivesLost:false, bossWin:false, explorer:false },
+    livesLost:0
+  };
+
+  // ---------- Achievements ----------
+  var ACHS = [
+    {key:"firstWin", icon:"🎉", name:"Первый успех", desc:"Ответить правильно хотя бы 1 раз."},
+    {key:"streak5", icon:"🔥", name:"Огонёк", desc:"Серия из 5 правильных подряд."},
+    {key:"noLivesLost", icon:"🛡️", name:"Без потерь", desc:"Пройти игру без потери жизней."},
+    {key:"bossWin", icon:"🏆", name:"Победа над Боссом", desc:"Победить Вирус-Хаос."},
+    {key:"explorer", icon:"🗺️", name:"Исследователь", desc:"Открыть все миры."}
+  ];
+
+  function renderAchievements(){
+    var box = $("achievements");
+    box.innerHTML = "";
+    for(var i=0;i<ACHS.length;i++){
+      var a = ACHS[i];
+      var unlocked = !!state.achievements[a.key];
+      var div = document.createElement("div");
+      div.className = "ach" + (unlocked ? "" : " locked");
+      div.innerHTML =
+        '<div class="trophy">'+a.icon+'</div>' +
+        '<div>' +
+          '<div class="name">'+a.name+(unlocked ? " ✅" : "")+'</div>' +
+          '<div class="desc">'+a.desc+'</div>' +
+        '</div>';
+      box.appendChild(div);
+    }
+  }
+
+  function setTopTags(){
+    var world = WORLDS[state.worldIndex];
+    $("worldTag").textContent = "🌍 Мир: " + (world ? world.name : "—");
+    $("missionTag").textContent = "🎯 Миссия: " + (state.started ? (state.done+1) + " из " + state.totalMissions : "—");
+  }
+
+  function updateStats(){
+    $("playerNamePill").textContent = state.player;
+    $("score").textContent = state.score;
+    $("lives").textContent = state.lives;
+    $("streak").textContent = state.streak;
+
+    $("progressText").textContent = state.done + "/" + state.totalMissions;
+    var pct = state.totalMissions ? (state.done/state.totalMissions)*100 : 0;
+    $("progressBar").style.width = pct.toFixed(1) + "%";
+
+    $("timeLeft").textContent = formatTime(state.timeLeftSec);
+
+    setTopTags();
+    renderAchievements();
+  }
+
+  function startScreen(){
+    return '' +
+      '<div class="card">' +
+        '<div class="row" style="justify-content:space-between; align-items:center">' +
+          '<div>' +
+            '<div class="big">🚀 Миссия: Спаси Байтоград</div>' +
+            '<div class="hint">Пройди миры и победи Босса. За ошибки снимается жизнь. На всё — 60 минут.</div>' +
+          '</div>' +
+          '<div class="trophy">🧩</div>' +
+        '</div>' +
+        '<div style="margin-top:12px" class="grid2">' +
+          '<div class="msg"><b>Как играть:</b> выбирай ответ, перетаскивай карточки, собирай алгоритмы.</div>' +
+          '<div class="msg"><b>Фишка:</b> серия правильных ответов даёт больше очков!</div>' +
+          '<div class="msg"><b>Цель:</b> удержать 3 жизни и набрать максимум ⭐.</div>' +
+          '<div class="msg"><b>Совет:</b> можно играть всем классом по очереди.</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function helpScreen(){
+    return '' +
+      '<div class="card">' +
+        '<div class="big">📌 Правила</div>' +
+        '<div class="hint" style="margin-top:10px; line-height:1.5">' +
+          '1) У тебя <b>3 жизни</b>. Ошибка — минус жизнь.<br>' +
+          '2) За правильные ответы получаешь <b>очки ⭐</b>.<br>' +
+          '3) За серию правильных растёт <b>🔥 серия</b> — очков больше.<br>' +
+          '4) Есть задания с <b>перетаскиванием</b> и <b>порядком шагов</b>.<br>' +
+          '5) На квест — <b>60 минут</b>.<br><br>' +
+          'Цель — <b>понять</b> и повторить материал 🙂' +
+        '</div>' +
+        '<div class="row" style="margin-top:12px">' +
+          '<button id="backToGame">Назад</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function resetGame(){
+    state.started=false;
+    state.score=0;
+    state.lives=3;
+    state.streak=0;
+    state.done=0;
+    state.worldIndex=0;
+    state.missionIndex=0;
+    state.timeLeftSec = state.timeTotalSec;
+    state.locked=false;
+    state.livesLost=0;
+    state.achievements = {firstWin:false, streak5:false, noLivesLost:false, bossWin:false, explorer:false};
+    if(state.timer){clearInterval(state.timer); state.timer=null;}
+
+    $("screenTitle").textContent = "Добро пожаловать!";
+    $("screenSub").textContent = "Нажми «Старт». За ошибки снимается жизнь. У тебя есть 60 минут, чтобы спасти Байтоград!";
+    $("content").innerHTML = startScreen();
+    updateStats();
+  }
+
+  function startGame(){
+    if(state.started) return;
+    state.started = true;
+
+    if(state.player==="Гость"){
+      var name = prompt("Как тебя зовут? (можно коротко)", "Супер-ученик");
+      if(name && name.trim()) state.player = name.trim().slice(0,18);
+    }
+
+    state.timer = setInterval(function(){
+      if(!state.started) return;
+      state.timeLeftSec--;
+      if(state.timeLeftSec <= 0){
+        state.timeLeftSec = 0;
+        updateStats();
+        endGame(false, "Время закончилось ⏰ Но ты всё равно молодец — попробуй ещё раз!");
+        return;
+      }
+      updateStats();
+    }, 1000);
+
+    loadMission();
+    updateStats();
+    toast("Квест начался! Удачи 😄","🚀");
+  }
+
+  function currentMission(){
+    var w = WORLDS[state.worldIndex];
+    return w && w.missions ? w.missions[state.missionIndex] : null;
+  }
+
+  function reward(points){
+    state.score += points;
+    updateStats();
+  }
+
+  function loseLife(){
+    state.lives--;
+    state.livesLost++;
+    state.streak = 0;
+    beep("bad");
+    updateStats();
+    if(state.lives <= 0){
+      endGame(false, "Ой… жизни закончились ❤️‍🩹 Но ты уже многому научился. Попробуешь заново?");
+    }
+  }
+
+  function winCheckAchievements(){
+    if(!state.achievements.firstWin){
+      state.achievements.firstWin = true;
+      toast("Достижение: Первый успех!","🎉");
+    }
+    if(state.streak >= 5 && !state.achievements.streak5){
+      state.achievements.streak5 = true;
+      toast("Достижение: Огонёк!","🔥");
+    }
+  }
+
+  function advance(){
+    state.done++;
+    var w = WORLDS[state.worldIndex];
+
+    if(state.missionIndex < w.missions.length-1){
+      state.missionIndex++;
+    }else{
+      state.worldIndex++;
+      state.missionIndex = 0;
+      if(state.worldIndex >= WORLDS.length){
+        endGame(true, "Город Байтоград спасён! Ты прошёл весь квест 🎉");
+        return;
+      }else{
+        toast("Новый мир открыт!","🗺️");
+        if(state.worldIndex === WORLDS.length-1){
+          state.achievements.explorer = true;
+        }
+      }
+    }
+    loadMission();
+    updateStats();
+  }
+
+  // ---------- Drag helpers ----------
+  function makeDraggable(el, onDrop){
+    el.draggable = true;
+
+    el.addEventListener("dragstart", function(e){
+      e.dataTransfer.setData("text/plain", el.dataset.value || el.textContent);
+      e.dataTransfer.effectAllowed = "move";
+      el.classList.add("dragging");
+    });
+    el.addEventListener("dragend", function(){
+      el.classList.remove("dragging");
+    });
+
+    var ghost=null;
+    el.addEventListener("pointerdown", function(e){
+      if(e.pointerType==="mouse") return;
+      ghost = el.cloneNode(true);
+      ghost.style.position="fixed";
+      ghost.style.left = e.clientX+"px";
+      ghost.style.top  = e.clientY+"px";
+      ghost.style.transform="translate(-50%,-50%) scale(1.02)";
+      ghost.style.opacity="0.9";
+      ghost.style.zIndex="9999";
+      ghost.style.pointerEvents="none";
+      document.body.appendChild(ghost);
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener("pointermove", function(e){
+      if(!ghost) return;
+      ghost.style.left = e.clientX+"px";
+      ghost.style.top = e.clientY+"px";
+    });
+    el.addEventListener("pointerup", function(e){
+      if(!ghost) return;
+      var elem = document.elementFromPoint(e.clientX, e.clientY);
+      var drop = elem && elem.closest ? elem.closest("[data-dropzone='1']") : null;
+      if(drop){
+        onDrop(drop, el.dataset.value || el.textContent);
+      }
+      ghost.remove(); ghost=null;
+    });
+  }
+
+  function allowDrop(zone){
+    zone.addEventListener("dragover", function(e){ e.preventDefault(); zone.style.filter="brightness(0.98)"; });
+    zone.addEventListener("dragleave", function(){ zone.style.filter=""; });
+    zone.addEventListener("drop", function(e){
+      e.preventDefault();
+      zone.style.filter="";
+      var val = e.dataTransfer.getData("text/plain");
+      if(zone._onDrop) zone._onDrop(zone, val);
+    });
+  }
+
+  // ---------- Renderers ----------
+  function loadMission(){
+    var world = WORLDS[state.worldIndex];
+    var mission = currentMission();
+    if(!mission) return;
+
+    $("screenTitle").textContent = world.name;
+    $("screenSub").textContent = "Выполни задание, чтобы вернуть городу порядок!";
+    setTopTags();
+
+    var html = "";
+    if(mission.type === "mc") html = renderMC(mission);
+    else if(mission.type === "dragMatch") html = renderDragMatch(mission);
+    else if(mission.type === "orderSteps") html = renderOrderSteps(mission);
+    else if(mission.type === "keyboard") html = renderKeyboard(mission);
+    else if(mission.type === "dragSort") html = renderDragSort(mission);
+    else if(mission.type === "boss") html = renderBoss(mission);
+
+    $("content").innerHTML = html;
+
+    if(mission.type === "mc") bindMC(mission);
+    if(mission.type === "dragMatch") bindDragMatch(mission);
+    if(mission.type === "orderSteps") bindOrderSteps(mission);
+    if(mission.type === "keyboard") bindKeyboard(mission);
+    if(mission.type === "dragSort") bindDragSort(mission);
+    if(mission.type === "boss") bindBoss(mission);
+
+    updateStats();
+  }
+
+  function renderMC(m){
+    var opts = shuffle(m.options.map(function(t,i){ return {t:t, i:i}; }));
+    var letters = ["A","B","C","D"];
+    var s = '';
+    s += '<div class="card">';
+    s +=   '<div class="row"><span class="tag">🧠 Викторина</span><span class="tag">+ очки</span></div>';
+    s +=   '<div class="question">'+escapeHtml(m.q)+'</div>';
+    s +=   '<div class="choices" id="choices">';
+    for(var k=0;k<opts.length;k++){
+      var o = opts[k];
+      s += '<button class="choice" data-idx="'+o.i+'"><span class="kbd">'+(letters[k]||"•")+'</span> '+escapeHtml(o.t)+'</button>';
+    }
+    s +=   '</div>';
+    s +=   '<div id="feedback" class="hint"></div>';
+    s += '</div>';
+    return s;
+  }
+
+  function bindMC(m){
+    var choices = Array.prototype.slice.call(document.querySelectorAll(".choice"));
+    var fb = $("feedback");
+    var answered = false;
+
+    choices.forEach(function(btn){
+      btn.onclick = function(){
+        if(answered || state.locked) return;
+        answered = true;
+
+        var picked = Number(btn.dataset.idx);
+        var correct = picked === m.correctIndex;
+        state.locked = true;
+
+        choices.forEach(function(b){
+          var idx = Number(b.dataset.idx);
+          if(idx === m.correctIndex) b.classList.add("correct");
+        });
+
+        if(correct){
+          btn.classList.add("correct");
+          state.streak++;
+          var bonus = 10 + clamp(state.streak, 0, 8);
+          reward(bonus);
+          beep("good");
+          fb.innerHTML = '<div class="msg good"><b>Верно!</b> +'+bonus+' ⭐<br>'+escapeHtml(m.explanation)+'</div>';
+          winCheckAchievements();
+        }else{
+          btn.classList.add("wrong");
+          fb.innerHTML = '<div class="msg bad"><b>Почти.</b> Правильный ответ подсвечен ✅<br>'+escapeHtml(m.explanation)+'</div>';
+          loseLife();
+        }
+
+        setTimeout(function(){ state.locked=false; if(state.started) advance(); }, 1200);
+      };
+    });
+  }
+
+  function renderDragMatch(m){
+    var groupNames = Object.keys(m.groups);
+    var s = '';
+    s += '<div class="card">';
+    s +=   '<div class="row"><span class="tag">🧲 Перетаскивание</span><span class="tag">Устройства</span></div>';
+    s +=   '<div class="question">'+escapeHtml(m.title)+'</div>';
+    s +=   '<div class="grid2">';
+    s +=     '<div><div class="hint"><b>Карточки:</b> перетащи в нужную группу</div><div class="dropZone" data-dropzone="1" id="pool"></div></div>';
+    s +=     '<div>';
+    for(var i=0;i<groupNames.length;i++){
+      var g = groupNames[i];
+      s += '<div style="margin-bottom:10px">';
+      s +=   '<div class="hint"><b>'+escapeHtml(g)+'</b></div>';
+      s +=   '<div class="dropZone" data-dropzone="1" data-group="'+escapeHtml(g)+'" id="zone_'+escapeHtml(g)+'"></div>';
+      s += '</div>';
+    }
+    s +=     '</div>';
+    s +=   '</div>';
+    s +=   '<div class="row" style="margin-top:12px"><button id="checkDrag">Проверить</button><button class="secondary" id="resetDrag">Сброс</button></div>';
+    s +=   '<div id="dragFeedback" class="hint"></div>';
+    s += '</div>';
+    return s;
+  }
+
+  function bindDragMatch(m){
+    var pool = $("pool");
+    var groupNames = Object.keys(m.groups);
+    var zones = groupNames.map(function(g){ return $("zone_"+g); });
+    var feedback = $("dragFeedback");
+
+    var placed = new Map();
+    function makeChip(text){
+      var c = document.createElement("div");
+      c.className = "chip";
+      c.textContent = text;
+      c.dataset.value = text;
+      makeDraggable(c, function(dropZone, val){
+        if(state.locked) return;
+        var group = dropZone.dataset.group || "POOL";
+        placed.set(val, group);
+        dropZone.appendChild(c);
+      });
+      return c;
+    }
+
+    pool.innerHTML = "";
+    m.items.forEach(function(it){ pool.appendChild(makeChip(it)); });
+
+    [pool].concat(zones).forEach(function(z){
+      allowDrop(z);
+      z._onDrop = function(dropZone, val){
+        var chip = Array.prototype.slice.call(document.querySelectorAll(".chip")).find(function(x){
+          return (x.dataset.value||x.textContent)===val;
+        });
+        if(!chip) return;
+        var group = dropZone.dataset.group || "POOL";
+        placed.set(val, group);
+        dropZone.appendChild(chip);
+      };
+    });
+
+    $("resetDrag").onclick = function(){
+      if(state.locked) return;
+      feedback.innerHTML = "";
+      placed.clear();
+      pool.innerHTML = "";
+      m.items.forEach(function(it){ pool.appendChild(makeChip(it)); });
+      zones.forEach(function(z){ z.innerHTML=""; });
+    };
+
+    $("checkDrag").onclick = function(){
+      if(state.locked) return;
+      state.locked = true;
+
+      var correctCount = 0;
+      var total = m.items.length;
+
+      for(var i=0;i<m.items.length;i++){
+        var item = m.items[i];
+        var got = placed.get(item) || "POOL";
+        var right = null;
+        Object.entries(m.groups).some(function(pair){
+          var g = pair[0], arr = pair[1];
+          if(arr.indexOf(item)>=0){ right = g; return true; }
+          return false;
+        });
+        if(got === right) correctCount++;
+      }
+
+      if(correctCount === total){
+        state.streak++;
+        var bonus = 14 + clamp(state.streak, 0, 8);
+        reward(bonus);
+        beep("good");
+        feedback.innerHTML = '<div class="msg good"><b>Идеально!</b> +'+bonus+' ⭐<br>'+escapeHtml(m.explanation)+'</div>';
+        winCheckAchievements();
+      }else{
+        feedback.innerHTML = '<div class="msg bad"><b>Почти.</b> Правильно: '+correctCount+'/'+total+'.<br>'+escapeHtml(m.explanation)+'</div>';
+        loseLife();
+      }
+
+      setTimeout(function(){ state.locked=false; if(state.started) advance(); }, 1200);
+    };
+  }
+
+  function renderOrderSteps(m){
+    var s = '';
+    s += '<div class="card">';
+    s +=   '<div class="row"><span class="tag">🧩 Алгоритм</span><span class="tag">Порядок шагов</span></div>';
+    s +=   '<div class="question">'+escapeHtml(m.title)+'</div>';
+    s +=   '<div class="grid2">';
+    s +=     '<div><div class="hint"><b>Шаги:</b> перетащи в “Порядок”</div><div class="dropZone" data-dropzone="1" id="stepsPool"></div></div>';
+    s +=     '<div><div class="hint"><b>Порядок:</b> слева направо</div><div class="dropZone" data-dropzone="1" id="stepsOrder"></div>';
+    s +=     '<div class="hint" style="margin-top:8px">Можно менять местами: перетащи шаг снова (он станет последним).</div></div>';
+    s +=   '</div>';
+    s +=   '<div class="row" style="margin-top:12px"><button id="checkOrder">Проверить</button><button class="secondary" id="resetOrder">Сброс</button></div>';
+    s +=   '<div id="orderFeedback" class="hint"></div>';
+    s += '</div>';
+    return s;
+  }
+
+  function bindOrderSteps(m){
+    var pool = $("stepsPool");
+    var order = $("stepsOrder");
+    var feedback = $("orderFeedback");
+
+    function getOrderArr(){
+      return Array.prototype.slice.call(order.querySelectorAll(".chip")).map(function(x){
+        return x.dataset.value||x.textContent;
+      });
+    }
+
+    function makeChip(text){
+      var c = document.createElement("div");
+      c.className = "chip";
+      c.textContent = text;
+      c.dataset.value = text;
+      makeDraggable(c, function(dropZone){
+        if(state.locked) return;
+        dropZone.appendChild(c);
+      });
+      return c;
+    }
+
+    function reset(){
+      if(state.locked) return;
+      feedback.innerHTML = "";
+      pool.innerHTML = "";
+      order.innerHTML = "";
+      shuffle(m.steps).forEach(function(s){ pool.appendChild(makeChip(s)); });
+    }
+
+    reset();
+
+    [pool, order].forEach(function(z){
+      allowDrop(z);
+      z._onDrop = function(dropZone, val){
+        var chip = Array.prototype.slice.call(document.querySelectorAll(".chip")).find(function(x){
+          return (x.dataset.value||x.textContent)===val;
+        });
+        if(!chip) return;
+        dropZone.appendChild(chip);
+      };
+    });
+
+    $("resetOrder").onclick = reset;
+
+    $("checkOrder").onclick = function(){
+      if(state.locked) return;
+      state.locked = true;
+
+      var arr = getOrderArr();
+      var ok = (arr.length === m.correctOrder.length) && arr.every(function(x,i){ return x===m.correctOrder[i]; });
+
+      if(ok){
+        state.streak++;
+        var bonus = 16 + clamp(state.streak, 0, 8);
+        reward(bonus);
+        beep("good");
+        feedback.innerHTML = '<div class="msg good"><b>Отлично!</b> +'+bonus+' ⭐<br>'+escapeHtml(m.explanation)+'</div>';
+        winCheckAchievements();
+      }else{
+        feedback.innerHTML = '<div class="msg bad"><b>Не совсем.</b> Правильный порядок: <b>'+m.correctOrder.map(escapeHtml).join(" → ")+'</b><br>'+escapeHtml(m.explanation)+'</div>';
+        loseLife();
+      }
+
+      setTimeout(function(){ state.locked=false; if(state.started) advance(); }, 1300);
+    };
+  }
+
+  function renderKeyboard(m){
+    return '' +
+      '<div class="card">' +
+        '<div class="row"><span class="tag">⌨️ Печать</span><span class="tag">Внимательность</span></div>' +
+        '<div class="question">'+escapeHtml(m.title)+'</div>' +
+        '<div class="msg" id="kbdMsg">'+escapeHtml(m.explanation)+'</div>' +
+        '<div class="card" id="kbdInner" style="margin-top:12px; box-shadow:none; border:1px solid rgba(0,0,0,.08)">' +
+          '<div class="hint">Набери слово:</div>' +
+          '<div class="big" id="targetWord">—</div>' +
+          '<div class="hint">Твой ввод:</div>' +
+          '<input id="kbdInput" style="width:100%; padding:12px; border-radius:14px; border:1px solid rgba(0,0,0,.14); font-size:16px; font-weight:800" placeholder="Пиши тут…" autocomplete="off" />' +
+          '<div class="row" style="margin-top:10px">' +
+            '<button id="kbdCheck">Проверить</button>' +
+            '<button class="secondary" id="kbdSkip">Другое слово</button>' +
+          '</div>' +
+          '<div id="kbdFeedback" class="hint"></div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function bindKeyboard(m){
+    var targetEl = $("targetWord");
+    var input = $("kbdInput");
+    var fb = $("kbdFeedback");
+    var words = shuffle(m.words);
+    var idx=0;
+
+    function pick(){
+      targetEl.textContent = words[idx % words.length];
+      input.value = "";
+      fb.innerHTML = "";
+      setTimeout(function(){ input.focus(); }, 50);
+    }
+    pick();
+
+    $("kbdSkip").onclick = function(){
+      if(state.locked) return;
+      idx++;
+      pick();
+      toast("Новое слово!","🔁");
+    };
+
+    $("kbdCheck").onclick = function(){
+      if(state.locked) return;
+      state.locked = true;
+
+      var target = targetEl.textContent.trim();
+      var got = input.value.trim();
+      var ok = got === target;
+
+      if(ok){
+        state.streak++;
+        var bonus = 12 + clamp(state.streak, 0, 8);
+        reward(bonus);
+        beep("good");
+        fb.innerHTML = '<div class="msg good"><b>Красиво!</b> +'+bonus+' ⭐</div>';
+        winCheckAchievements();
+        setTimeout(function(){ state.locked=false; if(state.started) advance(); }, 900);
+      }else{
+        fb.innerHTML = '<div class="msg bad"><b>Почти.</b> Нужно: <b>'+escapeHtml(target)+'</b> (проверь буквы).<br>Подсказка: не спеши 🙂</div>';
+        loseLife();
+        setTimeout(function(){ state.locked=false; if(state.started) advance(); }, 1200);
+      }
+    };
+
+    input.addEventListener("keydown", function(e){
+      if(e.key==="Enter") $("kbdCheck").click();
+    });
+  }
+
+  function renderDragSort(m){
+    var groupNames = Object.keys(m.groups);
+    var s = '';
+    s += '<div class="card">';
+    s +=   '<div class="row"><span class="tag">🗂️ Файлы</span><span class="tag">Сортировка</span></div>';
+    s +=   '<div class="question">'+escapeHtml(m.title)+'</div>';
+    s +=   '<div class="grid2">';
+    s +=     '<div><div class="hint"><b>Карточки:</b></div><div class="dropZone" data-dropzone="1" id="sortPool"></div></div>';
+    s +=     '<div>';
+    for(var i=0;i<groupNames.length;i++){
+      var g = groupNames[i];
+      s += '<div style="margin-bottom:10px">';
+      s +=   '<div class="hint"><b>'+escapeHtml(g)+'</b></div>';
+      s +=   '<div class="dropZone" data-dropzone="1" data-group="'+escapeHtml(g)+'" id="sort_'+escapeHtml(g)+'"></div>';
+      s += '</div>';
+    }
+    s +=     '</div>';
+    s +=   '</div>';
+    s +=   '<div class="row" style="margin-top:12px"><button id="checkSort">Проверить</button><button class="secondary" id="resetSort">Сброс</button></div>';
+    s +=   '<div id="sortFeedback" class="hint"></div>';
+    s += '</div>';
+    return s;
+  }
+
+  function bindDragSort(m){
+    var pool = $("sortPool");
+    var groupNames = Object.keys(m.groups);
+    var zones = groupNames.map(function(g){ return $("sort_"+g); });
+    var feedback = $("sortFeedback");
+    var placed = new Map();
+
+    function makeChip(text){
+      var c = document.createElement("div");
+      c.className = "chip small";
+      c.textContent = text;
+      c.dataset.value = text;
+      makeDraggable(c, function(dropZone){
+        if(state.locked) return;
+        var group = dropZone.dataset.group || "POOL";
+        placed.set(text, group);
+        dropZone.appendChild(c);
+      });
+      return c;
+    }
+
+    function reset(){
+      if(state.locked) return;
+      placed.clear();
+      feedback.innerHTML = "";
+      pool.innerHTML = "";
+      zones.forEach(function(z){ z.innerHTML=""; });
+      shuffle(m.items).forEach(function(it){ pool.appendChild(makeChip(it)); });
+    }
+
+    reset();
+
+    [pool].concat(zones).forEach(function(z){
+      allowDrop(z);
+      z._onDrop = function(dropZone, val){
+        var chip = Array.prototype.slice.call(document.querySelectorAll(".chip")).find(function(x){
+          return (x.dataset.value||x.textContent)===val;
+        });
+        if(!chip) return;
+        var group = dropZone.dataset.group || "POOL";
+        placed.set(val, group);
+        dropZone.appendChild(chip);
+      };
+    });
+
+    $("resetSort").onclick = reset;
+
+    $("checkSort").onclick = function(){
+      if(state.locked) return;
+      state.locked = true;
+
+      var correctCount = 0;
+      var total = m.items.length;
+
+      for(var i=0;i<m.items.length;i++){
+        var item = m.items[i];
+        var got = placed.get(item) || "POOL";
+        var right = null;
+        Object.entries(m.groups).some(function(pair){
+          var g = pair[0], arr = pair[1];
+          if(arr.indexOf(item)>=0){ right = g; return true; }
+          return false;
+        });
+        if(got === right) correctCount++;
+      }
+
+      if(correctCount === total){
+        state.streak++;
+        var bonus = 15 + clamp(state.streak, 0, 8);
+        reward(bonus);
+        beep("good");
+        feedback.innerHTML = '<div class="msg good"><b>Супер!</b> +'+bonus+' ⭐<br>'+escapeHtml(m.explanation)+'</div>';
+        winCheckAchievements();
+      }else{
+        feedback.innerHTML = '<div class="msg bad"><b>Есть ошибки.</b> Правильно: '+correctCount+'/'+total+'.<br>'+escapeHtml(m.explanation)+'</div>';
+        loseLife();
+      }
+
+      setTimeout(function(){ state.locked=false; if(state.started) advance(); }, 1200);
+    };
+  }
+
+  function renderBoss(b){
+    return '' +
+      '<div class="card">' +
+        '<div class="row"><span class="tag">👾 Финал</span><span class="tag">6 быстрых вопросов</span></div>' +
+        '<div class="question">'+escapeHtml(b.title)+'</div>' +
+        '<div class="msg">'+escapeHtml(b.story)+'</div>' +
+        '<div class="card" style="margin-top:12px; box-shadow:none">' +
+          '<div class="hint">Раунд: <b id="bossRound">1</b> / '+b.rounds.length+'</div>' +
+          '<div id="bossArea" style="margin-top:10px"></div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function bindBoss(b){
+    var round = 0;
+
+    function showRound(){
+      $("bossRound").textContent = String(round+1);
+      var m = b.rounds[round];
+
+      var opts = shuffle(m.options.map(function(t,i){ return {t:t, i:i}; }));
+      var letters = ["A","B","C","D"];
+
+      var html = '';
+      html += '<div class="question">'+escapeHtml(m.q)+'</div>';
+      html += '<div class="choices" id="bossChoices">';
+      for(var k=0;k<opts.length;k++){
+        var o = opts[k];
+        html += '<button class="choice" data-idx="'+o.i+'"><span class="kbd">'+(letters[k]||"•")+'</span> '+escapeHtml(o.t)+'</button>';
+      }
+      html += '</div>';
+      html += '<div id="bossFeedback" class="hint"></div>';
+
+      $("bossArea").innerHTML = html;
+
+      var fb = $("bossFeedback");
+      var choices = Array.prototype.slice.call(document.querySelectorAll("#bossChoices .choice"));
+      var answered = false;
+
+      choices.forEach(function(btn){
+        btn.onclick = function(){
+          if(answered || state.locked) return;
+          answered=true;
+          state.locked=true;
+
+          var picked = Number(btn.dataset.idx);
+          var correct = picked === m.correctIndex;
+
+          choices.forEach(function(bn){
+            var idx = Number(bn.dataset.idx);
+            if(idx === m.correctIndex) bn.classList.add("correct");
+          });
+
+          if(correct){
+            btn.classList.add("correct");
+            state.streak++;
+            var bonus = 18 + clamp(state.streak, 0, 10);
+            reward(bonus);
+            beep("good");
+            fb.innerHTML = '<div class="msg good"><b>Верно!</b> +'+bonus+' ⭐</div>';
+            winCheckAchievements();
+          }else{
+            btn.classList.add("wrong");
+            fb.innerHTML = '<div class="msg bad"><b>Ошибка!</b> Босс бьёт…</div>';
+            loseLife();
+          }
+
+          setTimeout(function(){
+            state.locked=false;
+            if(state.lives<=0 || !state.started) return;
+            round++;
+            if(round >= b.rounds.length){
+              state.achievements.bossWin = true;
+              toast("Достижение: Победа над Боссом!","🏆");
+              endGame(true, "Ты победил Вирус-Хаос и спас Байтоград! 🏆");
+              return;
+            }
+            showRound();
+          }, 850);
+        };
+      });
+    }
+
+    showRound();
+  }
+
+  // ---------- Certificate (SVG overlay + Print/PDF) ----------
+  function scoreRank(score){
+    if(score >= 450) return "💎 Мастер";
+    if(score >= 320) return "🚀 Отличник";
+    if(score >= 220) return "⭐ Умница";
+    return "💡 Исследователь";
+  }
+
+  function showCertificate(opts){
+    var player = opts.player || "—";
+    var score = opts.score || 0;
+    var done = opts.done || 0;
+    var total = opts.total || 0;
+    var minutesSpent = opts.minutesSpent || 0;
+    var won = !!opts.won;
+
+    var now = new Date();
+    var dateStr = now.toLocaleDateString("ru-RU", { year:"numeric", month:"long", day:"numeric" });
+
+    $("svgTitle").textContent = won ? "СЕРТИФИКАТ ПОБЕДИТЕЛЯ" : "СЕРТИФИКАТ УЧАСТНИКА";
+    $("svgSubtitle").textContent = won ? "за успешное прохождение квеста по информатике" : "за участие в квесте по информатике и отличную попытку";
+    $("svgPerson").textContent = player;
+    $("svgScore").textContent = "⭐ " + score + " • " + scoreRank(score);
+    $("svgProgress").textContent = done + "/" + total;
+    $("svgTime").textContent = minutesSpent + " мин";
+    $("svgDate").textContent = dateStr;
+
+    window.__lastCertName = player;
+
+    $("certOverlay").classList.add("show");
+    $("certOverlay").setAttribute("aria-hidden","false");
+    toast("Сертификат открыт — можно сохранить как PDF через печать 🖨️","🏅");
+  }
+
+  function hideCertificate(){
+    $("certOverlay").classList.remove("show");
+    $("certOverlay").setAttribute("aria-hidden","true");
+  }
+
+  // ✅ Самый надёжный PDF: новое окно + print (без template-строк)
+  function printCertificatePDF(){
+    var svg = $("certSvg");
+    var xml = new XMLSerializer().serializeToString(svg);
+
+    var w = window.open("", "_blank");
+    if(!w){
+      alert("Браузер заблокировал новое окно. Разреши всплывающие окна для печати сертификата 🙂");
+      return;
+    }
+
+    var html = '';
+    html += '<!doctype html><html lang="ru"><head>';
+    html += '<meta charset="UTF-8" />';
+    html += '<meta name="viewport" content="width=device-width,initial-scale=1" />';
+    html += '<title>Сертификат Al Taj</title>';
+    html += '<style>';
+    html += '@page { size: A4 landscape; margin: 0; }';
+    html += 'html, body { margin:0; padding:0; background:#fff; }';
+    html += '.page { width: 297mm; height: 210mm; display:flex; align-items:center; justify-content:center; }';
+    html += 'svg { width: 297mm; height: 210mm; display:block; }';
+    html += '</style>';
+    html += '</head><body>';
+    html += '<div class="page">' + xml + '</div>';
+    html += '<scr' + 'ipt>window.onload=function(){setTimeout(function(){window.print();},350);};</scr' + 'ipt>';
+    html += '</body></html>';
+
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+  }
+
+  // ---------- ✅ End game (ТОЧНО без ${...}) ----------
+  function endGame(won, message){
+    state.started = false;
+    if(state.timer){clearInterval(state.timer); state.timer=null;}
+
+    if(won && state.livesLost === 0){
+      state.achievements.noLivesLost = true;
+    }
+
+    $("screenTitle").textContent = won ? "Победа!" : "Игра окончена";
+    $("screenSub").textContent = message;
+
+    var minutesSpent = Math.floor((state.timeTotalSec - state.timeLeftSec)/60);
+
+    var icon = won ? "🏆" : "💡";
+    var rightTrophy = won ? "🏆" : "🧠";
+    var livesClass = (state.livesLost===0) ? "good" : "";
+
+    var content = '';
+    content += '<div class="card">';
+    content +=   '<div class="row" style="justify-content:space-between">';
+    content +=     '<div>';
+    content +=       '<div class="big">' + icon + ' Итоги</div>';
+    content +=       '<div class="hint">Игрок: <b>' + escapeHtml(state.player) + '</b> • Время: <b>' + minutesSpent + ' мин</b></div>';
+    content +=     '</div>';
+    content +=     '<div class="trophy">' + rightTrophy + '</div>';
+    content +=   '</div>';
+
+    content +=   '<div style="margin-top:10px" class="grid2">';
+    content +=     '<div class="msg good"><b>Очки:</b> ' + state.score + ' ⭐</div>';
+    content +=     '<div class="msg"><b>Пройдено:</b> ' + state.done + '/' + state.totalMissions + '</div>';
+    content +=     '<div class="msg ' + livesClass + '"><b>Потери жизней:</b> ' + state.livesLost + '</div>';
+    content +=     '<div class="msg"><b>Лучшее правило:</b> “Сомневаюсь — спрашиваю взрослого.”</div>';
+    content +=   '</div>';
+
+    content +=   '<div style="margin-top:12px" class="row">';
+    content +=     '<button id="playAgain">Играть ещё раз</button>';
+    content +=     '<button class="secondary" id="review">Повторить ещё</button>';
+    content +=     '<button class="ghost" id="openCert">🖨️ Сертификат (PDF)</button>';
+    content +=   '</div>';
+    content += '</div>';
+
+    $("content").innerHTML = content;
+
+    $("playAgain").onclick = function(){ resetGame(); };
+    $("review").onclick = function(){ resetGame(); toast("Повторение — это сила 😄","🧠"); };
+    $("openCert").onclick = function(){
+      showCertificate({
+        player: state.player,
+        score: state.score,
+        done: state.done,
+        total: state.totalMissions,
+        minutesSpent: minutesSpent,
+        won: won
+      });
+    };
+
+    updateStats();
+    toast("Сертификат можно открыть и сохранить как PDF 🖨️","🏅");
+  }
+
+  // ---------- Buttons ----------
+  $("btnStart").onclick = startGame;
+  $("btnReset").onclick = resetGame;
+
+  $("btnSound").onclick = function(){
+    soundOn = !soundOn;
+    $("btnSound").textContent = soundOn ? "🔊 Звук: ВКЛ" : "🔈 Звук: ВЫКЛ";
+    toast(soundOn ? "Звук включён" : "Звук выключен", soundOn ? "🔊" : "🔈");
+  };
+
+  $("btnHelp").onclick = function(){
+    $("screenTitle").textContent = "Правила";
+    $("screenSub").textContent = "Коротко и понятно 🙂";
+    $("content").innerHTML = helpScreen();
+    $("backToGame").onclick = function(){
+      if(state.started) loadMission();
+      else{
+        $("content").innerHTML = startScreen();
+        $("screenTitle").textContent = "Добро пожаловать!";
+        $("screenSub").textContent = "Нажми «Старт» и начинай квест!";
+        setTopTags();
+      }
+    };
+  };
+
+  $("certHideBtn").onclick = hideCertificate;
+  $("certPrintPdf").onclick = printCertificatePDF;
+
+  $("certOverlay").addEventListener("click", function(e){
+    if(e.target === $("certOverlay")) hideCertificate();
+  });
+
+  // ---------- Init ----------
+  resetGame();
+
+  document.addEventListener("keydown", function(e){
+    if(e.key===" " && !state.started){
+      e.preventDefault();
+      startGame();
+    }
+    if(e.key==="Escape" && $("certOverlay").classList.contains("show")){
+      hideCertificate();
+    }
+  });
+
+})();</script>
+</body>
+</html>
